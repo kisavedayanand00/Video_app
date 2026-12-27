@@ -102,3 +102,84 @@
 
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in or sign up</title>
+<style>
+:root{--bg:#f3f5ff;--card:#fff;--text:#14163a;--brand:#3d3bd8;--line:#c5c9e8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10122b;--card:#1b1e42;--text:#eef0ff;--brand:#6c6af5;--line:#454a80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif}
+main{width:100%;max-width:360px;background:var(--card);padding:24px;border-radius:14px}
+h1{margin:0 0 4px}
+input,button{width:100%;padding:13px;margin-top:12px;border-radius:8px;font:inherit}
+input{border:1px solid var(--line);background:transparent;color:inherit}
+button{border:0;background:var(--brand);color:#fff;cursor:pointer}
+button.plain{background:transparent;color:inherit;border:1px solid var(--line)}
+#msg{min-height:1.4em}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <section id="auth">
+    <h1>Welcome</h1>
+    <p>Watch and share videos.</p>
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="password" type="password" placeholder="Password (6 or more characters)" autocomplete="current-password">
+    <button id="login">Log in</button>
+    <button id="signup" class="plain">Sign up</button>
+  </section>
+  <section id="home" hidden>
+    <h1>You're logged in</h1>
+    <p id="who"></p>
+    <button id="logout">Log out</button>
+  </section>
+  <p id="msg" role="status"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient(
+  "https://mebnnnthcalmgjzadxwy.supabase.co",
+  "sb_publishable_koSUVkBv1VmB7xtKom9zHA_uH-Js-Qh"
+);
+const $ = id => document.getElementById(id);
+const say = text => $("msg").textContent = text;
+
+db.auth.onAuthStateChange((event, session) => {
+  $("auth").hidden = !!session;
+  $("home").hidden = !session;
+  $("who").textContent = session ? session.user.email : "";
+});
+
+function fields() {
+  return { email: $("email").value.trim(), password: $("password").value };
+}
+
+$("login").onclick = async () => {
+  say("Logging in...");
+  const { error } = await db.auth.signInWithPassword(fields());
+  say(error ? error.message : "");
+};
+
+$("signup").onclick = async () => {
+  say("Creating your account...");
+  const { data, error } = await db.auth.signUp({
+    ...fields(),
+    options: { emailRedirectTo: location.origin + location.pathname }
+  });
+  if (error) say(error.message);
+  else say(data.session ? "" : "Check your email and tap the link to confirm.");
+};
+
+$("logout").onclick = async () => {
+  await db.auth.signOut();
+  say("Logged out.");
+};
+</script>
+</body>
+</html>
