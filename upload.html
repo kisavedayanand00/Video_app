@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload a video</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--text:#14213d;--line:#b9c4d8;--btn:#2447d6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1628;--card:#1a2440;--text:#eef2fb;--line:#3b4a70;--btn:#4c6ef5;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto}
+label{display:block;margin:16px 0 6px;font-weight:600}
+input,button{width:100%;font:inherit;padding:12px;border-radius:8px}
+input{background:var(--card);color:var(--text);border:1px solid var(--line)}
+button{margin-top:20px;border:0;background:var(--btn);color:#fff;font-weight:700}
+button:disabled{opacity:.5}
+video{width:100%;margin-top:16px;border-radius:8px;background:#000}
+</style>
+</head>
+<body>
+<main>
+  <h1>Upload a video</h1>
+  <label for="title">Title</label>
+  <input id="title" maxlength="100">
+  <label for="file">Video (50 MB or smaller)</label>
+  <input id="file" type="file" accept="video/*">
+  <video id="preview" controls playsinline hidden></video>
+  <button id="btn">Upload video</button>
+  <p id="msg" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient(
+  "https://mebnnnthcalmgjzadxwy.supabase.co",
+  "sb_publishable_koSUVkBv1VmB7xtKom9zHA_uH-Js-Qh"
+);
+const $ = id => document.getElementById(id);
+const say = text => $("msg").textContent = text;
+
+$("file").onchange = () => {
+  const f = $("file").files[0];
+  $("preview").hidden = !f;
+  if (f) $("preview").src = URL.createObjectURL(f);
+};
+
+$("btn").onclick = async () => {
+  const title = $("title").value.trim();
+  const file = $("file").files[0];
+  if (!title || !file) return say("Add a title and choose a video.");
+  if (file.size > 50 * 1024 * 1024) return say("That video is over 50 MB. Choose a smaller one.");
+
+  $("btn").disabled = true;
+  say("Uploading. Keep this page open.");
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) return say("Log in first, then come back to this page.");
+
+    const ext = file.name.split(".").pop();
+    const path = `${session.user.id}/${Date.now()}.${ext}`;
+    const up = await db.storage.from("videos").upload(path, file);
+    if (up.error) throw up.error;
+
+    const { data } = db.storage.from("videos").getPublicUrl(path);
+    const row = await db.from("videos").insert({
+      title, video_url: data.publicUrl, user_id: session.user.id
+    });
+    if (row.error) throw row.error;
+
+    say("Video uploaded.");
+    $("title").value = "";
+    $("file").value = "";
+    $("preview").hidden = true;
+  } catch (e) {
+    say("Upload failed: " + e.message);
+  } finally {
+    $("btn").disabled = false;
+  }
+};
+</script>
+</body>
+</html>
