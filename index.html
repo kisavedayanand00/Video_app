@@ -1,184 +1,88 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Video App</title>
-<style>
-  body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f4f4f4;
-    color: #222;
-  }
-  header {
-    background: #1a1a1a;
-    color: #fff;
-    padding: 16px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  header h1 {
-    font-size: 20px;
-    margin: 0;
-  }
-  header button {
-    background: #e62117;
-    color: #fff;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 4px;
-    font-size: 14px;
-    cursor: pointer;
-  }
-  main {
-    padding: 20px;
-  }
-  main h2 {
-    font-size: 22px;
-    margin-bottom: 16px;
-  }
-  .video-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-  }
-  .video-card {
-    background: #fff;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-  }
-  .thumbnail {
-    background: #ccc;
-    width: 100%;
-    height: 140px;
-  }
-  .video-card p {
-    margin: 0;
-    padding: 10px;
-    font-size: 15px;
-    font-weight: bold;
-  }
-  footer {
-    text-align: center;
-    padding: 16px;
-    background: #1a1a1a;
-    color: #ccc;
-    font-size: 13px;
-    margin-top: 30px;
-  }
-</style>
-</head>
-<body>
-
-<header>
-  <h1>My Video App</h1>
-  <button>Login</button>
-</header>
-
-<main>
-  <h2>Watch Videos</h2>
-  <div class="video-grid">
-    <div class="video-card">
-      <div class="thumbnail"></div>
-      <p>Video 1</p>
-    </div>
-    <div class="video-card">
-      <div class="thumbnail"></div>
-      <p>Video 2</p>
-    </div>
-    <div class="video-card">
-      <div class="thumbnail"></div>
-      <p>Video 3</p>
-    </div>
-  </div>
-</main>
-
-<footer>
-  <p>&copy; 2024 My Video App. All rights reserved.</p>
-</footer>
-
-</body>
-</html>
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Log in or sign up</title>
+<title>Upload a video</title>
 <style>
-:root{--bg:#f3f5ff;--card:#fff;--text:#14163a;--brand:#3d3bd8;--line:#c5c9e8;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#10122b;--card:#1b1e42;--text:#eef0ff;--brand:#6c6af5;--line:#454a80;color-scheme:dark}}
+:root{--bg:#f3f6fb;--card:#fff;--text:#14213d;--line:#b9c4d8;--btn:#2447d6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1628;--card:#1a2440;--text:#eef2fb;--line:#3b4a70;--btn:#4c6ef5;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif}
-main{width:100%;max-width:360px;background:var(--card);padding:24px;border-radius:14px}
-h1{margin:0 0 4px}
-input,button{width:100%;padding:13px;margin-top:12px;border-radius:8px;font:inherit}
-input{border:1px solid var(--line);background:transparent;color:inherit}
-button{border:0;background:var(--brand);color:#fff;cursor:pointer}
-button.plain{background:transparent;color:inherit;border:1px solid var(--line)}
-#msg{min-height:1.4em}
-[hidden]{display:none}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto}
+label{display:block;margin:16px 0 6px;font-weight:600}
+input,button{width:100%;font:inherit;padding:12px;border-radius:8px}
+input{background:var(--card);color:var(--text);border:1px solid var(--line)}
+button{margin-top:20px;border:0;background:var(--btn);color:#fff;font-weight:700}
+button:disabled{opacity:.5}
+video{width:100%;margin-top:16px;border-radius:8px;background:#000}
 </style>
 </head>
 <body>
 <main>
-  <section id="auth">
-    <h1>Welcome</h1>
-    <p>Watch and share videos.</p>
-    <input id="email" type="email" placeholder="Email" autocomplete="email">
-    <input id="password" type="password" placeholder="Password (6 or more characters)" autocomplete="current-password">
-    <button id="login">Log in</button>
-    <button id="signup" class="plain">Sign up</button>
-  </section>
-  <section id="home" hidden>
-    <h1>You're logged in</h1>
-    <p id="who"></p>
-    <button id="logout">Log out</button>
-  </section>
+  <h1>Upload a video</h1>
+  <label for="title">Title</label>
+  <input id="title" maxlength="100">
+  <label for="file">Video (50 MB or smaller)</label>
+  <input id="file" type="file" accept="video/*">
+  <video id="preview" controls playsinline hidden></video>
+  <button id="btn">Upload video</button>
   <p id="msg" role="status"></p>
 </main>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>
-const db = supabase.createClient(
+const db = createClient(
   "https://mebnnnthcalmgjzadxwy.supabase.co",
   "sb_publishable_koSUVkBv1VmB7xtKom9zHA_uH-Js-Qh"
 );
 const $ = id => document.getElementById(id);
 const say = text => $("msg").textContent = text;
+const limit = (promise, name) => Promise.race([
+  promise,
+  new Promise((_, no) => setTimeout(() => no(new Error(name + " took too long. Check your internet and try again.")), 20000))
+]);
 
-db.auth.onAuthStateChange((event, session) => {
-  $("auth").hidden = !!session;
-  $("home").hidden = !session;
-  $("who").textContent = session ? session.user.email : "";
-});
-
-function fields() {
-  return { email: $("email").value.trim(), password: $("password").value };
-}
-
-$("login").onclick = async () => {
-  say("Logging in...");
-  const { error } = await db.auth.signInWithPassword(fields());
-  say(error ? error.message : "");
+$("file").onchange = () => {
+  const f = $("file").files[0];
+  $("preview").hidden = !f;
+  if (f) $("preview").src = URL.createObjectURL(f);
 };
 
-$("signup").onclick = async () => {
-  say("Creating your account...");
-  const { data, error } = await db.auth.signUp({
-    ...fields(),
-    options: { emailRedirectTo: location.origin + location.pathname }
-  });
-  if (error) say(error.message);
-  else say(data.session ? "" : "Check your email and tap the link to confirm.");
-};
+$("btn").onclick = async () => {
+  const title = $("title").value.trim();
+  const file = $("file").files[0];
+  if (!title || !file) return say("Add a title and choose a video.");
+  if (file.size > 50 * 1024 * 1024) return say("That video is over 50 MB. Choose a smaller one.");
 
-$("logout").onclick = async () => {
-  await db.auth.signOut();
-  say("Logged out.");
+  $("btn").disabled = true;
+  say("Checking login...");
+  try {
+    const { data: { session } } = await limit(db.auth.getSession(), "Login check");
+    if (!session) { say("Log in first, then come back to this page."); return; }
+
+    say("Uploading. Keep this page open.");
+    const ext = file.name.split(".").pop();
+    const path = `${session.user.id}/${Date.now()}.${ext}`;
+    const up = await db.storage.from("videos").upload(path, file);
+    if (up.error) throw up.error;
+
+    const { data } = db.storage.from("videos").getPublicUrl(path);
+    say("Saving video details...");
+    const row = await db.from("videos").insert({
+      title, video_url: data.publicUrl, user_id: session.user.id
+    });
+    if (row.error) throw row.error;
+
+    say("Video uploaded.");
+    $("title").value = "";
+    $("file").value = "";
+    $("preview").hidden = true;
+  } catch (e) {
+    say("Upload failed: " + e.message);
+  } finally {
+    $("btn").disabled = false;
+  }
 };
 </script>
 </body>
